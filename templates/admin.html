@@ -5,7 +5,7 @@
         <h2 class="fw-bold"><i class="bi bi-speedometer2 me-2"></i>Panel de Gestión - Brillo Astur</h2>
         <div class="d-flex gap-2">
             <a href="/calculadora" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Nuevo Test</a>
-            <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm">Cerrar Sesión</a>
+            <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-danger btn-sm">Cerrar Sesión</button></form>
         </div>
     </div>
 
@@ -60,15 +60,9 @@
                     <td class="text-end">
                         <div class="btn-group">
                             {% if p.estatus == 'pendiente' %}
-                                <a href="{{ url_for('actualizar_estatus', id=p.id) }}" class="btn btn-sm btn-success" title="Marcar como contactado">
-                                    <i class="bi bi-check-lg"></i>
-                                </a>
+                                <form method="post" action="{{ url_for('actualizar_estatus', id=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="estatus" value="contactado"><button class="btn btn-sm btn-success" title="Marcar como contactado"><i class="bi bi-check-lg"></i></button></form>
                             {% endif %}
-                            <a href="{{ url_for('eliminar_presupuesto', id=p.id) }}" 
-                               class="btn btn-sm btn-outline-danger" 
-                               onclick="return confirm('¿Eliminar presupuesto?')">
-                                <i class="bi bi-trash"></i>
-                            </a>
+                            <form method="post" action="{{ url_for('eliminar_presupuesto', id=p.id) }}" onsubmit="return confirm('¿Eliminar presupuesto?')"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-sm btn-outline-danger" aria-label="Eliminar presupuesto"><i class="bi bi-trash"></i></button></form>
                         </div>
                     </td>
                 </tr>
