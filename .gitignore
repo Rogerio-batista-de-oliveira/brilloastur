@@ -1,0 +1,18 @@
+# Python environments
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local configuration
+.env
+.env.*
+!.env.example
+instance/
+
+# Editor and OS
+.vscode/
+.DS_Store
+Thumbs.db
