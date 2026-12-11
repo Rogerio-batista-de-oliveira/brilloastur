@@ -1,4 +1,52 @@
-# 🧼 Brillo Astur - Plataforma de Gestión de Limpieza Profesional
+# Brillo Astur — Business Management Platform
+
+**Python | Flask | MySQL | Jinja2 | Gunicorn**
+
+## Project overview (EN)
+
+A web application for a cleaning services business in Asturias, Spain. It combines a customer quotation calculator, SQL-backed service and location lookups, an authenticated administration dashboard and email notifications.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Customer browser] --> F[Flask]
+    A[Admin browser] --> F
+    F --> Q[Quotation logic]
+    Q --> D[(MySQL database)]
+    F --> D
+    F --> M[SMTP notifications]
+    F --> T[Jinja2 templates]
+```
+
+## Local development
+
+1. Clone the repository and check out the portfolio branch if reviewing the open pull request.
+2. Create and activate a Python virtual environment (`python -m venv .venv`).
+3. Install dependencies: `python -m pip install -r requirements.txt`.
+4. Create an isolated MySQL-compatible demonstration database and import [database/demo_schema.sql](database/demo_schema.sql). Never import demo data into production.
+5. Set the environment variables listed in [.env.example](.env.example) in your shell or hosting platform. The application does not automatically load dotenv files. Use a strong random SECRET_KEY and unique admin credentials. Configure database TLS and CA certificate for your database provider. For local HTTP only, set SESSION_COOKIE_SECURE=0.
+6. Start the application with `python app.py` and open http://localhost:5000.
+
+The demo schema is based on the application's SQL queries; a full database-backed installation has not yet been validated. SMTP requires separate configuration.
+
+## Testing and CI
+
+Run `python -m unittest discover -s tests -v`. Six security regression tests cover authentication, administrative HTTP methods, CSRF and invalid status handling. [Verified CI run](https://github.com/Rogerio-batista-de-oliveira/brilloastur/actions/runs/48882911229). These tests do not establish full application security or database integration.
+
+## Engineering roadmap
+
+- [x] Remove default authentication credentials in the proposed branch.
+- [x] Require POST and CSRF validation for administrative operations.
+- [x] Add demo schema, environment template and security regression tests.
+- [ ] Rotate previously exposed credentials and confirm deployment configuration.
+- [ ] Validate database integration, quote inputs and public form abuse protection.
+- [ ] Remove tracked virtual environment files after checking deployment dependencies.
+
+Deployment details below reflect existing project documentation; live deployment and performance have not been independently verified.
+
+## Documentación original (ES)
+
 
 ![Estado](https://img.shields.io/badge/Estado-Producción-green?style=for-the-badge)
 ![Tecnología](https://img.shields.io/badge/Tecnología-Flask_%7C_MySQL_%7C_Bootstrap_5-blue?style=for-the-badge)
@@ -60,4 +108,5 @@ Se ha implementado un flujo de **Integración Continua (CI/CD)**:
 │   ├── servicio.html     # Página dinámica de servicios
 │   ├── admin.html        # Panel de gestión
 │   └── login.html        # Acceso administrativo
-└── README.md             # Documentación técnica
+└── readme.md             # Documentación técnica
+```

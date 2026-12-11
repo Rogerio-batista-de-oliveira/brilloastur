@@ -102,7 +102,7 @@
               <a class="nav-link text-info fw-bold border border-info rounded px-2 mx-lg-2 my-2 my-lg-0" href="/admin">📊 Admin</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link text-danger small" href="/logout">Salir</a>
+              <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-link nav-link text-danger small">Salir</button></form>
             </li>
             {% else %}
             <li class="nav-item">

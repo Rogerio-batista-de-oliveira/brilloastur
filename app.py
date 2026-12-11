@@ -4,24 +4,43 @@ import mysql.connector
 from functools import wraps
 import os
 import threading
+import secrets
+import hmac
+from flask import abort
 
 app = Flask(__name__)
 
 # --- 1. CONFIGURACIÓN DE SEGURIDAD ---
-app.secret_key = os.environ.get('SECRET_KEY', 'brillo_astur_secret_key_2026') 
-ADMIN_USER = os.environ.get('ADMIN_USER', 'admin')
-ADMIN_PASS = os.environ.get('ADMIN_PASS', 'Brillo2024*') 
+app.secret_key = os.environ['SECRET_KEY'] 
+ADMIN_USER = os.environ['ADMIN_USER']
+ADMIN_PASS = os.environ['ADMIN_PASS'] 
 
 # --- 2. CONFIGURACIÓN DE CORREO ---
 app.config.update(
     MAIL_SERVER='smtp.gmail.com',
     MAIL_PORT=587,
     MAIL_USE_TLS=True,
-    MAIL_USERNAME=os.environ.get('MAIL_USER', 'rogerioba28@gmail.com'),
-    MAIL_PASSWORD=os.environ.get('MAIL_PASS', 'hkvotigphqueowdc'),
-    MAIL_DEFAULT_SENDER=os.environ.get('MAIL_USER', 'rogerioba28@gmail.com')
+    MAIL_USERNAME=os.environ.get('MAIL_USER'),
+    MAIL_PASSWORD=os.environ.get('MAIL_PASS'),
+    MAIL_DEFAULT_SENDER=os.environ.get('MAIL_USER')
 )
 mail = Mail(app)
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax',
+                  SESSION_COOKIE_SECURE=os.environ.get('SESSION_COOKIE_SECURE', '1') == '1')
+
+@app.context_processor
+def csrf_context():
+    if 'csrf_token' not in session:
+        session['csrf_token'] = secrets.token_urlsafe(32)
+    return {'csrf_token': session['csrf_token']}
+
+@app.before_request
+def protect_admin_posts():
+    if request.method == 'POST' and request.endpoint in {'login', 'logout', 'eliminar_presupuesto', 'actualizar_estatus'}:
+        expected = session.get('csrf_token', '')
+        supplied = request.form.get('csrf_token', '')
+        if not expected or not hmac.compare_digest(expected.encode(), supplied.encode()):
+            abort(400)
 
 def send_async_email(app, msg):
     with app.app_context():
@@ -46,7 +65,7 @@ def get_db_connection():
 def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        if 'logged_in' not in session:
+        if session.get('logged_in') is not True:
             return redirect(url_for('login'))
         return f(*args, **kwargs)
     return decorated_function
@@ -137,14 +156,15 @@ def calculadora():
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        if request.form['username'] == ADMIN_USER and request.form['password'] == ADMIN_PASS:
+        if hmac.compare_digest(request.form.get('username', '').encode(), ADMIN_USER.encode()) and hmac.compare_digest(request.form.get('password', '').encode(), ADMIN_PASS.encode()):
+            session.clear()
             session['logged_in'] = True
             return redirect(url_for('admin_panel'))
         else:
             flash("Credenciales incorrectas", "danger")
     return render_template('login.html')
 
-@app.route('/logout')
+@app.route('/logout', methods=['POST'])
 def logout():
     session.clear()
     flash("Has cerrado sesión", "info")
@@ -168,7 +188,7 @@ def admin_panel():
     except Exception as e:
         return f"Error en la Base de Datos: {str(e)}", 500
 
-@app.route('/eliminar_presupuesto/<int:id>', methods=['GET', 'POST'])
+@app.route('/eliminar_presupuesto/<int:id>', methods=['POST'])
 @login_required
 def eliminar_presupuesto(id):
     try:
@@ -186,6 +206,8 @@ def eliminar_presupuesto(id):
 @login_required
 def actualizar_estatus(id):
     nuevo_estatus = request.form.get('estatus')
+    if nuevo_estatus not in {'pendiente', 'contactado'}:
+        abort(400)
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
