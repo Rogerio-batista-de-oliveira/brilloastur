@@ -1,4 +1,40 @@
-# 🧼 Brillo Astur - Plataforma de Gestión de Limpieza Profesional
+# Brillo Astur — Business Management Platform
+
+**Python | Flask | MySQL | Jinja2 | Gunicorn**
+
+## Project overview (EN)
+
+A web application for a cleaning services business in Asturias, Spain. It combines a customer quotation calculator, SQL-backed service and location lookups, an authenticated administration dashboard and email notifications.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Customer browser] --> F[Flask]
+    A[Admin browser] --> F
+    F --> Q[Quotation logic]
+    Q --> D[(MySQL database)]
+    F --> D
+    F --> M[SMTP notifications]
+    F --> T[Jinja2 templates]
+```
+
+## Local development
+
+Clone the repository, create a Python virtual environment with `python -m venv .venv`, activate it and install dependencies with `python -m pip install -r requirements.txt`. Configure environment variables according to app.py, provision the database tables localidades, servicios and presupuestos, and run `python app.py`. A reproducible database schema and seed dataset are not yet supplied.
+
+## Engineering roadmap
+
+- Remove credential defaults and rotate any exposed credentials.
+- Require POST and CSRF validation for state-changing operations.
+- Validate quote inputs and status transitions.
+- Add synthetic demo data and automated tests.
+- Remove tracked virtual environment files.
+
+Deployment details below reflect existing project documentation; live deployment and performance have not been independently verified.
+
+## Documentación original (ES)
+
 
 ![Estado](https://img.shields.io/badge/Estado-Producción-green?style=for-the-badge)
 ![Tecnología](https://img.shields.io/badge/Tecnología-Flask_%7C_MySQL_%7C_Bootstrap_5-blue?style=for-the-badge)
@@ -60,4 +96,5 @@ Se ha implementado un flujo de **Integración Continua (CI/CD)**:
 │   ├── servicio.html     # Página dinámica de servicios
 │   ├── admin.html        # Panel de gestión
 │   └── login.html        # Acceso administrativo
-└── README.md             # Documentación técnica
+└── readme.md             # Documentación técnica
+```
