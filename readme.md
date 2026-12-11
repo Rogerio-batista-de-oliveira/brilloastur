@@ -21,15 +21,27 @@ flowchart LR
 
 ## Local development
 
-Clone the repository, create a Python virtual environment with `python -m venv .venv`, activate it and install dependencies with `python -m pip install -r requirements.txt`. Configure environment variables according to app.py, provision the database tables localidades, servicios and presupuestos, and run `python app.py`. A reproducible database schema and seed dataset are not yet supplied.
+1. Clone the repository and check out the portfolio branch if reviewing the open pull request.
+2. Create and activate a Python virtual environment (`python -m venv .venv`).
+3. Install dependencies: `python -m pip install -r requirements.txt`.
+4. Create an isolated MySQL-compatible demonstration database and import [database/demo_schema.sql](database/demo_schema.sql). Never import demo data into production.
+5. Set the environment variables listed in [.env.example](.env.example) in your shell or hosting platform. The application does not automatically load dotenv files. Use a strong random SECRET_KEY and unique admin credentials. Configure database TLS and CA certificate for your database provider. For local HTTP only, set SESSION_COOKIE_SECURE=0.
+6. Start the application with `python app.py` and open http://localhost:5000.
+
+The demo schema is based on the application's SQL queries; a full database-backed installation has not yet been validated. SMTP requires separate configuration.
+
+## Testing and CI
+
+Run `python -m unittest discover -s tests -v`. Six security regression tests cover authentication, administrative HTTP methods, CSRF and invalid status handling. [Verified CI run](https://github.com/Rogerio-batista-de-oliveira/brilloastur/actions/runs/48882911229). These tests do not establish full application security or database integration.
 
 ## Engineering roadmap
 
-- Remove credential defaults and rotate any exposed credentials.
-- Require POST and CSRF validation for state-changing operations.
-- Validate quote inputs and status transitions.
-- Add synthetic demo data and automated tests.
-- Remove tracked virtual environment files.
+- [x] Remove default authentication credentials in the proposed branch.
+- [x] Require POST and CSRF validation for administrative operations.
+- [x] Add demo schema, environment template and security regression tests.
+- [ ] Rotate previously exposed credentials and confirm deployment configuration.
+- [ ] Validate database integration, quote inputs and public form abuse protection.
+- [ ] Remove tracked virtual environment files after checking deployment dependencies.
 
 Deployment details below reflect existing project documentation; live deployment and performance have not been independently verified.
 
